@@ -59,7 +59,7 @@ struct CmdDumpPath2 : Command
     {
         stopProgressBar();
         FdSink sink(STDOUT_FILENO);
-        dumpPath(path, sink);
+        sink << dumpPath(path);
         sink.flush();
     }
 };
