@@ -39,10 +39,10 @@ void builtinFetchurl(const BasicDerivation & drv, const std::string & netrcData)
             FileTransferRequest request(url);
             request.verifyTLS = false;
 
-            auto decompressor = makeDecompressionSink(
-                unpack && mainUrl.ends_with(".xz") ? "xz" : "none", sink);
-            fileTransfer->download(std::move(request))->drainInto(*decompressor);
-            decompressor->finish();
+            auto raw = fileTransfer->download(std::move(request));
+            auto decompressor = makeDecompressionSource(
+                unpack && mainUrl.ends_with(".xz") ? "xz" : "none", *raw);
+            decompressor->drainInto(sink);
         });
 
         if (unpack)
