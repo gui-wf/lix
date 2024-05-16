@@ -23,7 +23,7 @@ struct CmdDumpPath : StorePathCommand
     {
         stopProgressBar();
         FdSink sink(STDOUT_FILENO);
-        store->narFromPath(storePath, sink);
+        sink << store->narFromPath(storePath);
         sink.flush();
     }
 };
