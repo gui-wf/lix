@@ -1,6 +1,7 @@
 #pragma once
 ///@file
 
+#include "generator.hh"
 #include "types.hh"
 #include "serialise.hh"
 #include "file-system.hh"
@@ -115,6 +116,55 @@ struct RetrieveRegularNARSink : ParseSink
         regular = false;
     }
 };
+
+namespace nar {
+
+// FIXME: the Generator & are needed here because gcc 12 has a bug that copies
+// move-only values that are yielded through types without user-defined ctors,
+// such as File and Directory. gcc 13 fixes this, but even then it's easier to
+// use refs anyway because it lets us drain incompletely read entries of a nar
+// without resorting to Finally trickery. eventually this should be fixed with
+// a more reasonable format though that doesn't need quite this weird a parser
+
+struct MetadataString;
+struct MetadataRaw;
+struct File;
+struct Symlink;
+struct Directory;
+using Entry = std::variant<MetadataString, MetadataRaw, File, Symlink, Directory>;
+
+struct MetadataString
+{
+    std::string_view data;
+};
+
+struct MetadataRaw
+{
+    Bytes raw;
+};
+
+struct File
+{
+    const Path & path;
+    bool executable;
+    uint64_t size;
+    Generator<Bytes> & contents;
+};
+
+struct Symlink
+{
+    const Path & path, target;
+};
+
+struct Directory
+{
+    const Path & path;
+    Generator<Entry> & contents;
+};
+
+Generator<Entry> parse(Source & source);
+
+}
 
 WireFormatGenerator parseAndCopyDump(ParseSink & sink, Source & source);
 void parseDump(ParseSink & sink, Source & source);
