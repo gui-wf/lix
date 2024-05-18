@@ -359,12 +359,6 @@ private:
     Bytes buf{};
 };
 
-/**
- * Convert a function that feeds data into a Sink into a Source. The
- * Source executes the function as a coroutine.
- */
-std::unique_ptr<Source> sinkToSource(std::function<void(Sink &)> fun);
-
 inline Sink & operator<<(Sink & sink, Generator<Bytes> && g)
 {
     while (auto bit = g.next()) {
