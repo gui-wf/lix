@@ -485,17 +485,25 @@ void RemoteStore::addMultipleToStore(
 {
     auto remoteVersion = getProtocol();
 
-    auto source = sinkToSource([&](Sink & sink) {
-        sink << pathsToCopy.size();
+    GeneratorSource source{[](auto self, auto & pathsToCopy, auto remoteVersion) -> WireFormatGenerator {
+        NullSink null; // TODO remove .to from WriteConn instead
+        co_yield pathsToCopy.size();
         for (auto & [pathInfo, pathSource] : pathsToCopy) {
-            sink << WorkerProto::Serialise<ValidPathInfo>::write(*this,
-                 WorkerProto::WriteConn {sink, remoteVersion},
+            co_yield WorkerProto::Serialise<ValidPathInfo>::write(*self,
+                 WorkerProto::WriteConn {null, remoteVersion},
                  pathInfo);
-            pathSource->drainInto(sink);
+            try {
+                char buf[65536];
+                while (true) {
+                    const auto read = pathSource->read(buf, sizeof(buf));
+                    co_yield std::span{buf, read};
+                }
+            } catch (EndOfFile &) {
+            }
         }
-    });
+    }(this, pathsToCopy, remoteVersion)};
 
-    addMultipleToStore(*source, repair, checkSigs);
+    addMultipleToStore(source, repair, checkSigs);
 }
 
 void RemoteStore::addMultipleToStore(
