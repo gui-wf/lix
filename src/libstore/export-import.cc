@@ -45,11 +45,10 @@ void Store::exportPath(const StorePath & path, Sink & sink)
 
     teeSink
         << exportMagic
-        << printStorePath(path);
-    CommonProto::write(*this,
-        CommonProto::WriteConn { .to = teeSink },
-        info->references);
-    teeSink
+        << printStorePath(path)
+        << CommonProto::write(*this,
+            CommonProto::WriteConn { .to = teeSink },
+            info->references)
         << (info->deriver ? printStorePath(*info->deriver) : "")
         << 0;
 }
