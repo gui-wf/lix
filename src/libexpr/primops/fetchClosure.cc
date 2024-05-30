@@ -1,7 +1,26 @@
-#include "primops.hh"
-#include "store-api.hh"
-#include "make-content-addressed.hh"
-#include "url.hh"
+#include <boost/optional/optional.hpp>             // for get_pointer
+#include <map>                                     // for map
+#include <optional>                                // for optional
+#include <string>                                  // for allocator, char_tr...
+#include "attr-set.hh"                             // for Attr, Bindings
+#include "environment-variables.hh"                // for getEnv
+#include "error.hh"                                // for Error, Trace
+#include "eval.hh"                                 // for EvalState, PrimOp
+#include "experimental-features.hh"                // for ExperimentalFeature
+#include "fmt.hh"                                  // for HintFmt
+#include "make-content-addressed.hh"               // for makeContentAddressed
+#include "path-info.hh"                            // for ValidPathInfo
+#include "path.hh"                                 // for StorePath
+#include "pos-idx.hh"                              // for PosIdx
+#include "pos-table.hh"                            // for PosTable
+#include "realisation.hh"                          // for RealisedPath
+#include "ref.hh"                                  // for ref
+#include "store-api.hh"                            // for Store, copyClosure
+#include "strings.hh"                              // for operator+
+#include "symbol-table.hh"                         // for SymbolStr, operator<<
+#include "url.hh"                                  // for ParsedURL, parseURL
+#include "value.hh"                                // for Value, nString
+#include "value/context.hh"                        // for NixStringContext
 
 namespace nix {
 
