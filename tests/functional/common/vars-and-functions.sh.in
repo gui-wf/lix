@@ -16,6 +16,7 @@ fi
 export NIX_LOCALSTATE_DIR=$TEST_ROOT/var
 export NIX_LOG_DIR=$TEST_ROOT/var/log/nix
 export NIX_STATE_DIR=$TEST_ROOT/var/nix
+export NIX_SQLITE_DATABASE=$NIX_STATE_DIR/db/db.sqlite
 export NIX_CONF_DIR=$TEST_ROOT/etc
 export NIX_DAEMON_SOCKET_PATH=$TEST_ROOT/dSocket
 unset NIX_USER_CONF_FILES
@@ -45,6 +46,7 @@ if [[ -n "${NIX_DAEMON_PACKAGE:-}" ]]; then
   DAEMON_PATH="${NIX_DAEMON_PACKAGE}/bin:$DAEMON_PATH"
 fi
 lsof=@lsof@
+sqlite=@sqlite@
 
 export dot=@dot@
 export SHELL="@bash@"
@@ -162,6 +164,12 @@ skipTest () {
 
 requireDaemonNewerThan () {
     isDaemonNewer "$1" || skipTest "Daemon is too old"
+}
+
+requireSqliteDatabase() {
+    [[ -f "$NIX_SQLITE_DATABASE" ]] || skipTest "SQLite database is not used for this store implementation"
+    # append SQLite to the `PATH`
+    export PATH="$PATH:$sqlite/bin"
 }
 
 canUseSandbox() {

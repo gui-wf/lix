@@ -394,6 +394,7 @@ endif
 # that busybox sh won't run busybox applets as builtins (which would break our sandbox).
 
 lsof = find_program('lsof', native : true)
+sqlite_program = find_program('sqlite3', native : true)
 
 # This is how Nix does generated headers...
 # other instances of header generation use a very similar command.

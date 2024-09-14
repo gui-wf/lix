@@ -270,6 +270,7 @@ stdenv.mkDerivation (finalAttrs: {
       mercurial
       jq
       lsof
+      sqlite
     ]
     ++ lib.optional hostPlatform.isLinux util-linuxMinimal
     ++ lib.optional (!officialRelease && buildUnreleasedNotes) build-release-notes
