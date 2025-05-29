@@ -1,0 +1,9 @@
+*~
+.test_info.*
+/src/sql/hydra-postgresql.sql
+/src/sql/hydra-sqlite.sql
+/src/sql/tmp.sqlite
+result
+result-*
+.hydra-data
+outputs

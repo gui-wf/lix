@@ -1,0 +1,9 @@
+[% PROCESS deps.tt %]
+
+[% global.nodeId = 10000 %]
+
+<div class="dep-tree">
+  <ul class="tree">
+    [% INCLUDE renderNode node=buildTimeGraph isRoot=1 %]
+  </ul>
+</div>
