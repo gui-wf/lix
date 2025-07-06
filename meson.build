@@ -145,6 +145,7 @@ cxx = meson.get_compiler('cpp')
 # without being forced to hide the headers we take these defines from
 add_project_arguments(
   '-DLIX_UR_COMPILER_UWU',
+  '-DKJ_USE_KQUEUE=0',
   language : 'cpp',
 )
 

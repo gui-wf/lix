@@ -13,6 +13,7 @@
 #include "lix/libutil/finally.hh"
 #include "lix/libutil/json.hh"
 #include "lix/libmain/loggers.hh"
+#include "lix/libutil/signals.hh"
 #include "lix/libcmd/markdown.hh"
 #include "add-to-store.hh"
 #include "build-remote.hh"
@@ -646,6 +647,7 @@ int main(int argc, char * * argv)
     nix::setStackSize(64 * 1024 * 1024);
 
     return nix::handleExceptions(argv[0], [&]() {
+        kj::UnixEventPort::setReservedSignal(nix::KJ_RESERVED_SIGNAL);
         nix::AsyncIoRoot aio;
         nix::mainWrapped(aio, argc, argv);
     });

@@ -62,7 +62,7 @@ stdenv.mkDerivation rec {
 
   env = {
     # Required to build the coroutine library
-    CXXFLAGS = "-std=c++20";
+    CXXFLAGS = "-std=c++20 -DKJ_USE_KQUEUE=0";
   };
 
   separateDebugInfo = true;

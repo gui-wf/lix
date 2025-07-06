@@ -130,8 +130,6 @@ static void sigHandler(int signo) { }
 
 void initNix()
 {
-    kj::UnixEventPort::setReservedSignal(KJ_RESERVED_SIGNAL);
-
     registerCrashHandler();
 
     /* Turn on buffering for cerr. */
@@ -188,7 +186,6 @@ void initNix()
        everybody. */
     umask(0022);
 }
-
 
 LegacyArgs::LegacyArgs(AsyncIoRoot & aio, const std::string & programName,
     std::function<bool(Strings::iterator & arg, const Strings::iterator & end)> parseArg)
