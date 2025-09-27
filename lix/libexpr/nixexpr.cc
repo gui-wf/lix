@@ -10,7 +10,7 @@ namespace nix {
 
 ExprBlackHole eBlackHole;
 
-Value::Thunk Value::blackHole{0, &eBlackHole};
+Value::Thunk Value::blackHole{{0}, &eBlackHole};
 
 // FIXME: remove, because *symbols* are abstract and do not have a single
 //        textual representation; see printIdentifier()
