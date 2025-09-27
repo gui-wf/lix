@@ -243,7 +243,7 @@ struct NewValueAs
 struct Value
 {
 private:
-    uintptr_t raw;
+    mutable uintptr_t raw;
 
     static constexpr size_t TAG_BITS = 3;
     static constexpr size_t TAG_ALIGN = 1 << TAG_BITS;
@@ -606,7 +606,7 @@ public:
     }
     inline bool isPrimOpApp() const
     {
-        return internalType() == tApp && app().target()->isPrimOp();
+        return internalType() == tApp && !app().resolved() && app().target()->isPrimOp();
     }
 
     struct alignas(TAG_ALIGN) List
@@ -658,13 +658,31 @@ public:
 
     struct alignas(TAG_ALIGN) App
     {
-        Value * _left;
+        uintptr_t _left;
         size_t _n;
         Value * _args[0];
 
+        bool resolved() const
+        {
+            return _n == 0;
+        }
+
+        void resolve(Value v)
+        {
+            _left = v.raw;
+            _n = 0;
+        }
+
         Value * left() const
         {
-            return _left;
+            return reinterpret_cast<Value *>(_left);
+        }
+
+        Value result() const
+        {
+            Value v;
+            v.raw = _left;
+            return v;
         }
 
         Value * target() const
@@ -722,8 +740,31 @@ public:
     };
     struct alignas(TAG_ALIGN) Thunk
     {
-        Env * env;
+        uintptr_t _env;
         Expr * expr;
+
+        bool resolved() const
+        {
+            return expr == nullptr;
+        }
+
+        void resolve(Value v)
+        {
+            _env = v.raw;
+            expr = nullptr;
+        }
+
+        Env * env() const
+        {
+            return reinterpret_cast<Env *>(_env);
+        }
+
+        Value result() const
+        {
+            Value v;
+            v.raw = _env;
+            return v;
+        }
     };
 
     /**
@@ -735,6 +776,7 @@ public:
      */
     inline ValueType type(bool invalidIsThunk = false) const
     {
+    again:
         switch (internalType()) {
         case tInt:
             return nInt;
@@ -760,11 +802,19 @@ public:
             case Acb::tInt:
                 return nInt;
             }
-            case tThunk:
-                return nThunk;
-            case tApp:
-                return app().target()->isPrimOp() ? nFunction : nThunk;
+        case tThunk:
+            if (thunk().resolved()) {
+                raw = thunk().result().raw;
+                goto again;
             }
+            return nThunk;
+        case tApp:
+            if (app().resolved()) {
+                raw = app().result().raw;
+                goto again;
+            }
+            return app().target()->isPrimOp() ? nFunction : nThunk;
+        }
         if (invalidIsThunk)
             return nThunk;
         else
@@ -921,19 +971,14 @@ public:
         return untag<Bindings *>();
     }
 
-    const auto & thunk() const
+    Thunk & thunk() const
     {
-        return *untag<const Thunk *>();
+        return *untag<Thunk *>();
     }
 
-    App & app()
+    App & app() const
     {
         return *untag<App *>();
-    }
-
-    const App & app() const
-    {
-        return *untag<const App *>();
     }
 
     const auto & lambda() const
