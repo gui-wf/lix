@@ -46,6 +46,7 @@ class NixSettings:
         config = dedent(f"""
             show-trace = true
             sandbox = true
+            substituters =
             extra-sandbox-paths = {" ".join(env.path.to_sandbox_paths())}
         """)
         # Note: newline at the end is required due to nix being nix;
