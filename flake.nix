@@ -1,6 +1,6 @@
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
     lix.url = "git+https://git.lix.systems/lix-project/lix";
     lix-module = {
       url = "git+https://git.lix.systems/lix-project/nixos-module";
