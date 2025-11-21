@@ -5,7 +5,7 @@
 #include "lix/libcmd/common-eval-args.hh"
 #include "lix/libexpr/eval.hh"
 #include "lix/libexpr/get-drvs.hh"
-#include "lix/libexpr/flake/flake.hh"
+#include "lix/libflakes/expr/flake.hh"
 
 namespace nix {
 

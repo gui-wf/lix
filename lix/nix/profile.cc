@@ -7,7 +7,7 @@
 #include "lix/libstore/derivations.hh"
 #include "lix/libutil/archive.hh"
 #include "lix/libstore/builtins/buildenv.hh"
-#include "lix/libexpr/flake/flakeref.hh"
+#include "lix/libflakes/expr/flakeref.hh"
 #include "lix/libutil/regex.hh"
 #include "user-env.hh"
 #include "lix/libstore/profiles.hh"

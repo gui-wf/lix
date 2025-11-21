@@ -22,6 +22,8 @@ subdir('libstore')
 subdir('libfetchers')
 # libexpr depends on all of the above
 subdir('libexpr')
+# libflakes depends on all of the above
+subdir('libflakes')
 # libmain depends on libutil and libstore
 subdir('libmain')
 # libcmd depends on everything

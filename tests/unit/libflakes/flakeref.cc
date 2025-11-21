@@ -1,8 +1,12 @@
 #include <gtest/gtest.h>
 
-#include "lix/libexpr/flake/flakeref.hh"
+#include "lix/libflakes/expr/flakeref.hh"
+#include "tests/libexpr.hh"
 
 namespace nix {
+
+class FlakeRefTest : public LibExprTest {};
+
 
 /* ----------- tests for flake/flakeref.hh --------------------------------------------------*/
 
@@ -10,7 +14,7 @@ namespace nix {
      * to_string
      * --------------------------------------------------------------------------*/
 
-    TEST(to_string, doesntReencodeUrl) {
+    TEST_F(FlakeRefTest, doesntReencodeUrl) {
         auto s = "http://localhost:8181/test/+3d.tar.gz";
         auto flakeref = parseFlakeRef(s);
         auto parsed = flakeref.to_string();

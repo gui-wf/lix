@@ -1,4 +1,4 @@
-#include "lix/libexpr/flake/lockfile.hh"
+#include "lix/libflakes/expr/lockfile.hh"
 #include "lix/libstore/store-api.hh"
 #include "lix/libutil/error.hh"
 #include "lix/libutil/json.hh"

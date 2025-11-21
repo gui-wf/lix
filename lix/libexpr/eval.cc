@@ -21,7 +21,7 @@
 #include "lix/libexpr/print.hh"
 #include "lix/libexpr/gc-small-vector.hh"
 #include "lix/libfetchers/fetch-to-store.hh"
-#include "lix/libexpr/flake/flakeref.hh"
+#include "lix/libfetchers/fetchers.hh"
 #include "lix/libutil/exit.hh"
 #include "lix/libutil/json.hh"
 #include "symbol-table.hh"
@@ -318,14 +318,16 @@ EvalBuiltins::EvalBuiltins(
 EvalPaths::EvalPaths(
     AsyncIoRoot & aio,
     const ref<Store> & store,
-    SearchPath searchPath,
+    SearchPath initialSearchPath,
+    bool pureEval,
     EvalErrorContext & errors
 )
     : store(store)
-    , searchPath_(std::move(searchPath))
+    , searchPath_(std::move(initialSearchPath))
+    , pureEval(pureEval)
     , errors(errors)
 {
-    if (evalSettings.restrictEval || evalSettings.pureEval) {
+    if (evalSettings.restrictEval || pureEval) {
         allowedPaths = AllowedPath{.allowAllChildren = false};
 
         for (auto & i : searchPath_.elements) {
@@ -349,6 +351,70 @@ EvalPaths::EvalPaths(
     }
 }
 
+/* Very hacky way to parse $NIX_PATH, which is colon-separated, but
+   can contain URLs (e.g. "nixpkgs=https://bla...:foo=https://"). */
+static Strings parseNixPath(const std::string & s, const std::set<std::string> & allowedPrefixes)
+{
+    Strings res;
+
+    auto p = s.begin();
+
+    while (p != s.end()) {
+        auto start = p;
+        auto start2 = p;
+
+        while (p != s.end() && *p != ':') {
+            if (*p == '=') start2 = p + 1;
+            ++p;
+        }
+
+        if (p == s.end()) {
+            if (p != start) res.push_back(std::string(start, p));
+            break;
+        }
+
+        if (*p == ':') {
+            auto prefix = std::string(start2, s.end());
+
+            auto matchesAllowedPrefixes = std::any_of(
+                    allowedPrefixes.begin(),
+                    allowedPrefixes.end(),
+                    [&](const std::string & allowedPrefix) {
+                        return prefix.starts_with(allowedPrefix);
+                    }
+            );
+            if (EvalSettings::isPseudoUrl(prefix) || matchesAllowedPrefixes) {
+                ++p;
+                while (p != s.end() && *p != ':') ++p;
+            }
+            res.push_back(std::string(start, p));
+            if (p == s.end()) break;
+        }
+
+        ++p;
+    }
+
+    return res;
+}
+
+void EvalPaths::parseAndConfigureEnvironmentNixPath(std::string const & value)
+{
+    if (!pureEval) {
+        for (auto & elem : parseNixPath(value, allowedNixPathPrefixes)) {
+            searchPath_.elements.emplace_back(SearchPath::Elem::parse(elem));
+        }
+    }
+}
+
+void EvalPaths::configureSettingNixPath(std::list<std::string> const & values)
+{
+    if (!pureEval) {
+        for (auto & elem : values) {
+            searchPath_.elements.emplace_back(SearchPath::Elem::parse(elem));
+        }
+    }
+}
+
 Evaluator::Evaluator(
     AsyncIoRoot & aio,
     const SearchPath & _searchPath,
@@ -357,16 +423,7 @@ Evaluator::Evaluator(
     std::function<ReplExitStatus(EvalState & es, ValMap const & extraEnv)> debugRepl
 )
     : s(symbols)
-    , paths(aio, store, [&] {
-        SearchPath searchPath;
-        if (!evalSettings.pureEval) {
-            for (auto & i : _searchPath.elements)
-                searchPath.elements.emplace_back(SearchPath::Elem {i});
-            for (auto & i : evalSettings.nixPath.get())
-                searchPath.elements.emplace_back(SearchPath::Elem::parse(i));
-        }
-        return searchPath;
-    }(), errors)
+    , paths(aio, store, _searchPath, evalSettings.pureEval, errors)
     , builtins(mem, symbols, paths.searchPath(), store->config().storeDir)
     , repair(NoRepair)
     , store(store)
@@ -392,6 +449,11 @@ Evaluator::Evaluator(
 box_ptr<EvalState> Evaluator::begin(AsyncIoRoot & aio)
 {
     assert(!activeEval);
+    if (auto envNixPath = getEnvNonEmpty("NIX_PATH")) {
+        paths.parseAndConfigureEnvironmentNixPath(*envNixPath);
+    } else {
+        paths.configureSettingNixPath(evalSettings.nixPath);
+    }
     return box_ptr<EvalState>::unsafeFromNonnull(
         std::unique_ptr<EvalState>(new EvalState(aio, *this))
     );
@@ -2972,7 +3034,12 @@ try {
 
     std::optional<std::string> res;
 
-    if (EvalSettings::isPseudoUrl(value)) {
+    for (auto & responder : searchPathResponders) {
+        if (responder.canResolve(value))
+            res = TRY_AWAIT(responder.resolve(value, store));
+    }
+
+    if (!res && EvalSettings::isPseudoUrl(value)) {
         try {
             auto storePath = TRY_AWAIT(fetchers::downloadTarball(
                 store, EvalSettings::resolvePseudoUrl(value), "source", false)).tree.storePath;
@@ -2984,16 +3051,7 @@ try {
         }
     }
 
-    else if (value.starts_with("flake:")) {
-        experimentalFeatureSettings.require(Xp::Flakes);
-        auto flakeRef = parseFlakeRef(value.substr(6), {}, true, false);
-        debug("fetching flake search path element '%s''", value);
-        auto storePath =
-            TRY_AWAIT(TRY_AWAIT(flakeRef.resolve(store)).fetchTree(store)).first.storePath;
-        res = {store->toRealPath(storePath)};
-    }
-
-    else {
+    else if (!res) {
         auto path = absPath(value);
         if (pathExists(path))
             res = { path };

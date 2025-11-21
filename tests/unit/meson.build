@@ -207,7 +207,6 @@ libexpr_tests_sources = files(
   'libexpr/attr-path.cc',
   'libexpr/derived-path.cc',
   'libexpr/error_traces.cc',
-  'libexpr/flakeref.cc',
   'libexpr/json.cc',
   'libexpr/primops.cc',
   'libexpr/search-path.cc',
@@ -241,6 +240,42 @@ test(
   args : tests_args,
   env : default_test_env + {
     '_NIX_TEST_UNIT_DATA': meson.project_source_root() / 'tests/unit/libexpr/data',
+  },
+  suite : 'check',
+  protocol : 'gtest',
+  verbose : false,
+)
+
+libflakes_tests_sources = files(
+  'libflakes/flakeref.cc',
+)
+
+libflakes_tester = executable(
+  'liblixflakes-tests',
+  libflakes_tests_sources,
+  dependencies : [
+    libasanoptions,
+    liblixexpr_test_support,
+    liblixstore_test_support,
+    liblixstore,
+    liblixutil,
+    liblixexpr,
+    liblixfetchers,
+    liblixflakes,
+    rapidcheck,
+    gtest,
+    nlohmann_json,
+    kj
+  ],
+  cpp_pch : cpp_pch
+)
+
+test(
+  'libflakes-unit-tests',
+  libflakes_tester,
+  args : tests_args,
+  env : default_test_env + {
+    '_NIX_TEST_UNIT_DATA': meson.project_source_root() / 'tests/unit/libflakes/data',
   },
   suite : 'check',
   protocol : 'gtest',

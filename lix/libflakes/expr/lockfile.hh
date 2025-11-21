@@ -1,7 +1,7 @@
 #pragma once
 ///@file
 
-#include "lix/libexpr/flake/flakeref.hh"
+#include "lix/libflakes/expr/flakeref.hh"
 #include "lix/libutil/json-fwd.hh"
 
 namespace nix {

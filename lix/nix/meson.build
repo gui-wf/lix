@@ -172,6 +172,7 @@ nix = executable(
     liblixstore,
     liblixfetchers,
     liblixexpr,
+    liblixflakes,
     liblixmain,
     liblixcmd,
     boehm,

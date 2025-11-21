@@ -3,7 +3,7 @@
 
 #include "lix/libcmd/built-path.hh"
 #include "lix/libexpr/eval.hh"
-#include "lix/libexpr/flake/flakeref.hh"
+#include "lix/libflakes/expr/flakeref.hh"
 #include "lix/libexpr/get-drvs.hh"
 #include "lix/libutil/types.hh"
 #include "lix/libutil/json-fwd.hh"

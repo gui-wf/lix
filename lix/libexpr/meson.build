@@ -11,7 +11,6 @@ foreach header : [ 'imported-drv-to-derivation.nix', 'fetchurl.nix' ]
     install_dir : includedir / 'lix/libexpr',
   )
 endforeach
-subdir('flake')
 
 libexpr_setting_definitions = files(
   # keep-sorted start
@@ -79,7 +78,6 @@ builtin_definitions = files(
   'builtins/filter.md',
   'builtins/filterSource.md',
   'builtins/findFile.md',
-  'builtins/flakeRefToString.md',
   'builtins/floor.md',
   'builtins/foldlStrict.md',
   'builtins/fromJSON.md',
@@ -90,7 +88,6 @@ builtin_definitions = files(
   'builtins/getAttr.md',
   'builtins/getContext.md',
   'builtins/getEnv.md',
-  'builtins/getFlake.md',
   'builtins/groupBy.md',
   'builtins/hasAttr.md',
   'builtins/hasContext.md',
@@ -116,7 +113,6 @@ builtin_definitions = files(
   'builtins/match.md',
   'builtins/mul.md',
   'builtins/parseDrvName.md',
-  'builtins/parseFlakeRef.md',
   'builtins/partition.md',
   'builtins/path.md',
   'builtins/pathExists.md',
@@ -207,10 +203,6 @@ libexpr_sources = files(
   'eval-error.cc',
   'eval-settings.cc',
   'eval.cc',
-  'flake/config.cc',
-  'flake/flake.cc',
-  'flake/flakeref.cc',
-  'flake/lockfile.cc',
   'function-trace.cc',
   'gc-alloc.cc',
   'get-drvs.cc',
@@ -242,9 +234,6 @@ libexpr_headers = files(
   'eval-inline.hh',
   'eval-settings.hh',
   'eval.hh',
-  'flake/flake.hh',
-  'flake/flakeref.hh',
-  'flake/lockfile.hh',
   'function-trace.hh',
   'gc-alloc.hh',
   'gc-small-vector.hh',

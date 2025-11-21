@@ -3,8 +3,8 @@
 
 #include "lix/libexpr/eval.hh"
 #include "lix/libutil/types.hh"
-#include "lix/libexpr/flake/flakeref.hh"
-#include "lix/libexpr/flake/lockfile.hh"
+#include "lix/libflakes/expr/flakeref.hh"
+#include "lix/libflakes/expr/lockfile.hh"
 #include "lix/libexpr/value.hh"
 
 namespace nix {

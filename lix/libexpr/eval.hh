@@ -320,19 +320,46 @@ struct EvalErrorContext
 
 class EvalPaths
 {
+    struct Responder {
+        std::function<bool (std::string const &)> canResolve;
+        std::function<kj::Promise<Result<std::optional<std::string>>> (std::string const &, ref<Store>)> resolve;
+    };
+
     ref<Store> store;
+    std::set<std::string> allowedNixPathPrefixes;
+    std::vector<Responder> searchPathResponders;
     SearchPath searchPath_;
+    bool pureEval;
     EvalErrorContext & errors;
 
 public:
     EvalPaths(
         AsyncIoRoot & aio,
         const ref<Store> & store,
-        SearchPath searchPath,
+        SearchPath initialSearchPath,
+        bool pureEval,
         EvalErrorContext & errors
     );
 
+    void parseAndConfigureEnvironmentNixPath(std::string const & value);
+    void configureSettingNixPath(std::list<std::string> const & value);
+
     const SearchPath & searchPath() const { return searchPath_; }
+
+    std::string resolvePseudoUrl(std::string_view url) {
+        if (url.starts_with("channel:"))
+            return "https://channels.nixos.org/" + std::string(url.substr(8)) + "/nixexprs.tar.xz";
+        else
+            return std::string(url);
+    }
+
+    bool registerAllowedNixPathPrefix(const std::string & allowedPrefix) {
+        auto [_, added] = allowedNixPathPrefixes.insert(allowedPrefix);
+        return added;
+    }
+    void registerSearchPathResolver(std::function<bool (std::string const &)> eligible, std::function<kj::Promise<Result<std::optional<std::string>>> (std::string const & value, ref<Store> store)> resolver) {
+        searchPathResponders.push_back({.canResolve=eligible,.resolve=resolver});
+    }
 
 private:
     struct AllowedPath

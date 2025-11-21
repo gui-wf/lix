@@ -5,7 +5,7 @@
 #include "lix/libexpr/eval.hh"
 #include "lix/libexpr/eval-inline.hh" // IWYU pragma: keep
 #include "lix/libexpr/eval-settings.hh"
-#include "lix/libexpr/flake/flake.hh"
+#include "lix/libflakes/expr/flake.hh"
 #include "lix/libexpr/get-drvs.hh"
 #include "lix/libstore/store-api.hh"
 #include "lix/libstore/derivations.hh"

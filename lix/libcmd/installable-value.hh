@@ -4,7 +4,7 @@
 #include "lix/libcmd/installables.hh"
 #include "lix/libexpr/eval-cache.hh"
 #include "lix/libexpr/eval.hh"
-#include "lix/libexpr/flake/flake.hh"
+#include "lix/libflakes/expr/flake.hh"
 
 namespace nix {
 

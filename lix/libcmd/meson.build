@@ -45,6 +45,7 @@ libcmd = library(
     liblixstore,
     liblixfetchers,
     liblixexpr,
+    liblixflakes,
     liblixmain,
     liblix_doc,
     boehm,
@@ -76,6 +77,7 @@ liblixcmd = declare_dependency(
   dependencies : [
     liblixutil,
     liblixstore,
+    liblixflakes,
     kj,
   ],
   link_with : libcmd,

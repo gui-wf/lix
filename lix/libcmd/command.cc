@@ -1,4 +1,5 @@
 #include "lix/libcmd/command.hh"
+#include "lix/libflakes/init.hh"
 #include "lix/libstore/store-api.hh"
 #include "lix/libstore/local-fs-store.hh"
 #include "lix/libstore/derivations.hh"
@@ -118,6 +119,8 @@ ref<eval_cache::CachingEvaluator> EvalCommand::getEvaluator()
             TraceableAllocator<EvalState>(), aio(), searchPath, getEvalStore(), getStore(),
             startReplOnEvalErrors ? AbstractNixRepl::runSimple : nullptr
         );
+
+        flake::initFlakes(evalState.get());
 
         evalState->repair = repair;
     }

@@ -14,7 +14,7 @@
 #include "lix/libexpr/eval-settings.hh"
 #include "lix/libstore/store-api.hh"
 #include "lix/libmain/shared.hh"
-#include "lix/libexpr/flake/flake.hh"
+#include "lix/libflakes/expr/flake.hh"
 #include "lix/libexpr/eval-cache.hh"
 #include "lix/libfetchers/registry.hh"
 #include "lix/libstore/build-result.hh"

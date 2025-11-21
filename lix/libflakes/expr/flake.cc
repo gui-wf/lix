@@ -1,8 +1,9 @@
-#include "lix/libexpr/flake/flake.hh"
+#include "lix/libflakes/expr/flake.hh"
 #include "lix/libexpr/eval.hh"
 #include "lix/libexpr/eval-settings.hh"
 #include "lix/libexpr/extra-primops.hh"
-#include "lix/libexpr/flake/lockfile.hh"
+#include "lix/libexpr/primops.hh"
+#include "lix/libflakes/expr/lockfile.hh"
 #include "lix/libstore/store-api.hh"
 #include "lix/libfetchers/fetchers.hh"
 #include "lix/libutil/async.hh"
@@ -994,6 +995,12 @@ void prim_getFlake(EvalState & state, Value * * args, Value & v)
         v);
 }
 
+static RegisterPrimOp primop_getFlake(PrimOp{{
+    .name = "getFlake",
+    .arity = 1,
+    .fun = prim_getFlake,
+}});
+
 void prim_parseFlakeRef(
     EvalState & state,
     Value * * args,
@@ -1014,6 +1021,12 @@ void prim_parseFlakeRef(
     }
     v.mkAttrs(binds);
 }
+
+static RegisterPrimOp primop_parseFlakeRef(PrimOp{{
+    .name = "parseFlakeRef",
+    .arity = 1,
+    .fun = prim_parseFlakeRef,
+}});
 
 void prim_flakeRefToString(
     EvalState & state,
@@ -1052,6 +1065,12 @@ void prim_flakeRefToString(
     auto flakeRef = FlakeRef::fromAttrs(attrs);
     v.mkString(flakeRef.to_string());
 }
+
+static RegisterPrimOp primop_flakeRefToString(PrimOp{{
+    .name = "flakeRefToString",
+    .arity = 1,
+    .fun = prim_flakeRefToString,
+}});
 
 }
 
