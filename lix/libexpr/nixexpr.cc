@@ -321,6 +321,74 @@ JSON printAttrPathToJson(const SymbolTable & symbols, const AttrPath & attrPath)
 /* Computing levels/displacements for variables. */
 
 namespace {
+// This is a one-pass static analyzer for
+// various topics.
+struct StaticAnalyzer : ExprVisitor
+{
+    std::set<Symbol> staticallyUsedVariables;
+    bool usedDynamicVariables = false;
+
+    StaticAnalyzer() {}
+    using ExprVisitor::visit;
+
+    void visit(ExprDebugFrame & e, std::unique_ptr<Expr> & ptr) override
+    {
+        visit(e.inner);
+    }
+    void visit(ExprLiteral & e, std::unique_ptr<Expr> & ptr) override {}
+    void visit(ExprVar & e, std::unique_ptr<Expr> & ptr) override
+    {
+        staticallyUsedVariables.insert(e.name);
+    }
+    void visit(ExprInheritFrom & e, std::unique_ptr<Expr> & ptr) override {}
+    void visit(ExprSelect & e, std::unique_ptr<Expr> & ptr) override
+    {
+        if (e.isDynamic()) {
+            usedDynamicVariables = true;
+        }
+
+        visit(e.def);
+        visit(e.e);
+    }
+    void visit(ExprOpHasAttr & e, std::unique_ptr<Expr> & ptr) override
+    {
+        if (e.isDynamic()) {
+            usedDynamicVariables = true;
+        }
+
+        visit(e.e);
+    }
+    void visit(ExprSet & e, std::unique_ptr<Expr> & ptr) override
+    {
+        // TODO: oh bro, we need to analyze dynamic attributes for their value expressions.
+    }
+    void visit(ExprList & e, std::unique_ptr<Expr> & ptr) override {}
+    void visit(ExprLambda & e, std::unique_ptr<Expr> & ptr) override {}
+    void visit(ExprCall & e, std::unique_ptr<Expr> & ptr) override {}
+    void visit(ExprLet & e, std::unique_ptr<Expr> & ptr) override {}
+    void visit(ExprWith & e, std::unique_ptr<Expr> & ptr) override {}
+    void visit(ExprIf & e, std::unique_ptr<Expr> & ptr) override {}
+    void visit(ExprAssert & e, std::unique_ptr<Expr> & ptr) override {}
+    void visit(ExprOpNot & e, std::unique_ptr<Expr> & ptr) override {}
+#define BINOP(type)                                            \
+    /* NOLINTNEXTLINE(bugprone-macro-parentheses) */           \
+    void visit(type & e, std::unique_ptr<Expr> & ptr) override \
+    {                                                          \
+        visit(e.e1);                                           \
+        visit(e.e2);                                           \
+    }
+    BINOP(ExprOpEq)
+    BINOP(ExprOpNEq)
+    BINOP(ExprOpAnd)
+    BINOP(ExprOpOr)
+    BINOP(ExprOpImpl)
+    BINOP(ExprOpUpdate)
+    BINOP(ExprOpConcatLists)
+#undef BINOP
+    void visit(ExprConcatStrings & e, std::unique_ptr<Expr> & ptr) override {}
+    void visit(ExprPos & e, std::unique_ptr<Expr> & ptr) override {}
+    void visit(ExprBlackHole & e, std::unique_ptr<Expr> & ptr) override {}
+};
 struct VarBinder : ExprVisitor
 {
     Evaluator & es;
@@ -590,6 +658,13 @@ void VarBinder::visit(ExprLambda & e, std::unique_ptr<Expr> & ptr)
 {
     withEnv(e.pattern->buildEnv(env.get()), [&] {
         e.pattern->accept(*this);
+        /* TODO: If statically, e.body makes only use of some parameters and not the whole scope.
+         * We shouldn't have to keep around all the environment data which might contain trapped
+         * pointers. Analyze `e.body` and return its statically known set of used variables.
+         * */
+        DirectCallAnalyzer analyzer{es, env};
+        analyzer.visit(e.body);
+        e.shortcut = analyzer.shortcut;
         visit(e.body);
     });
 }
