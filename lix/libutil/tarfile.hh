@@ -8,7 +8,7 @@
 namespace nix {
 
 struct TarArchive {
-    struct archive * archive;
+    std::unique_ptr<struct archive, decltype(&archive_read_free)> archive;
     Source * source;
     std::vector<unsigned char> buffer;
 
@@ -22,8 +22,6 @@ struct TarArchive {
     TarArchive(const TarArchive &) = delete;
 
     void close();
-
-    ~TarArchive();
 };
 
 kj::Promise<Result<void>> unpackTarfile(AsyncInputStream & source, const Path & destDir);
