@@ -119,6 +119,7 @@ try:
                     'command': textwrap.dedent(f'''
                         set -ueo pipefail
                         resultPath=$(nix build --print-out-paths --no-link -L ".#hydraJobs.{job.name}")
+                        echo "Built paths: $$resultPath"
                         attic push afnix-ci $$resultPath || true
                     '''),
                     'label': ".".join(job.path),
