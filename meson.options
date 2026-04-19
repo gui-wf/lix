@@ -108,3 +108,7 @@ option('disable-fibers', type : 'boolean', value : false,
 option('builtin-dep-closure', type : 'array',
   description : 'dependency closure used for builtin builder sandboxes. the install paths are included automatically.',
 )
+
+option('coverage', type : 'boolean',
+  description : 'Use LLVM\'s source-based coverage while building and testing Lix'
+)

@@ -36,6 +36,6 @@ test(
   env : {
     '_NIX_TEST_UNIT_DATA': meson.current_build_dir() / 'data',
     'MESON_BUILD_ROOT': meson.project_build_root(),
-  },
+  } + coverage_test_env,
   suite : 'installcheck',
 )

@@ -688,6 +688,11 @@ if cxx.get_id() in ['clang', 'gcc']
     language : 'cpp',
   )
 endif
+add_project_arguments(
+  # likewise for rust
+  '--remap-path-prefix=../lix=lix',
+  language : 'rust',
+)
 
 if is_darwin
   fs.copyfile(
@@ -713,9 +718,23 @@ capnpc_wrapper = custom_target(
   output : 'capnpc_wrapper',
 )
 
+coverage_test_env = {}
+coverage = get_option('coverage')
+if coverage
+  if cxx.get_id() != 'clang'
+    error('-Dcoverage=true is llvm-only')
+  endif
+  # not necessarily just for our own tests, so we don't gate on tests being
+  # enabled
+  subdir('tests/coverage/args')
+endif
+
+
 subdir('lix')
 subdir('scripts')
 subdir('misc')
+
+coverage_objects = [nix, liblix_all]
 
 if enable_docs
   subdir('doc/manual')
@@ -734,3 +753,9 @@ endif
 subdir('meson/clang-tidy')
 
 subproject('nix-eval-jobs', required : enable_nix_eval_jobs)
+
+if coverage
+  # targets defined by coverage
+  subdir('tests/coverage')
+endif
+

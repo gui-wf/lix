@@ -154,7 +154,7 @@ foreach script : functional_tests_scripts
     suite : 'installcheck',
     env : {
       'MESON_BUILD_ROOT': meson.project_build_root(),
-    },
+    } + coverage_test_env,
     # some tests take 15+ seconds even on an otherwise idle machine, on a loaded machine
     # this can easily drive them to failure. give them more time, 5min rather than 30sec
     timeout : 300,
